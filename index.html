@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Twenty Kew™</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background: linear-gradient(135deg, #ff9de2, #9d8aff);
+      color: #fff;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .container {
+      text-align: center;
+      max-width: 600px;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 3em;
+      background: linear-gradient(to right, #ff5f6d, #ffc371, #42e695, #3bb2b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 2px 2px #00000055;
+      animation: wiggle 2s infinite ease-in-out;
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+    }
+    .question {
+      font-size: 1.5em;
+      margin: 20px 0;
+      animation: fadeIn 0.6s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin: 20px 0;
+    }
+    button {
+      background: linear-gradient(to bottom, #fff 0%, #ccc 100%);
+      border: 2px solid #fff;
+      border-radius: 30px;
+      padding: 15px 30px;
+      font-size: 1.2em;
+      font-weight: bold;
+      color: #333;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+      transition: transform 0.2s, background 0.2s;
+    }
+    button:hover {
+      background: linear-gradient(to bottom, #ffe 0%, #bbb 100%);
+      transform: scale(1.05);
+    }
+    #status {
+      margin-top: 15px;
+      font-size: 1.2em;
+      font-weight: bold;
+      text-shadow: 1px 1px #00000055;
+    }
+    .sparkle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #fff;
+      border-radius: 50%;
+      animation: sparkle 2s linear infinite;
+    }
+    @keyframes sparkle {
+      from { transform: translateY(0) scale(1); opacity: 1; }
+      to { transform: translateY(-100px) scale(0); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Twenty Kew™</h1>
+    <div id="question" class="question">Think of something Aussie... Ready?</div>
+    <div class="buttons">
+      <button onclick="answer('yes')">YES</button>
+      <button onclick="answer('no')">NO</button>
+      <button onclick="answer('maybe')">MAYBE</button>
+    </div>
+    <div id="status">Q: 0 / 20</div>
+  </div>
+
+  <script>
+    // Simple starter dataset
+    const items = [
+      {name: "Holden Commodore", category: "car"},
+      {name: "Ford Falcon", category: "car"},
+      {name: "Toyota Hilux", category: "car"},
+      {name: "Kangaroo", category: "animal"},
+      {name: "Koala", category: "animal"},
+      {name: "Magpie", category: "animal"},
+      {name: "Meat Pie", category: "food"},
+      {name: "Tim Tam", category: "food"},
+      {name: "Vegemite", category: "food"},
+      {name: "Steve Irwin", category: "celebrity"},
+      {name: "Kath & Kim", category: "celebrity"},
+      {name: "Shane Warne", category: "celebrity"},
+      {name: "Bunnings snag", category: "misc"},
+      {name: "VB can", category: "misc"},
+      {name: "Flip-phone Nokia", category: "misc"}
+    ];
+
+    const questions = [
+      {q: "Is it alive?", field: "category", match: "animal"},
+      {q: "Is it something you can eat?", field: "category", match: "food"},
+      {q: "Is it a vehicle?", field: "category", match: "car"},
+      {q: "Is it a person (real or fictional)?", field: "category", match: "celebrity"},
+      {q: "Is it something you’d find at Bunnings?", field: "name", match: "Bunnings"},
+      {q: "Is it iconic in Aussie culture?", field: "name", match: ""}
+    ];
+
+    let qIndex = 0;
+    let guesses = [...items];
+
+    function nextQuestion() {
+      if (qIndex >= 20 || guesses.length <= 1) {
+        makeGuess();
+        return;
+      }
+      document.getElementById("question").textContent = questions[qIndex % questions.length].q;
+      document.getElementById("status").textContent = `Q: ${qIndex+1} / 20`;
+    }
+
+    function answer(resp) {
+      const currentQ = questions[qIndex % questions.length];
+      if (resp === 'yes') {
+        guesses = guesses.filter(it => {
+          if (currentQ.field === "category") return it.category === currentQ.match;
+          if (currentQ.field === "name") return it.name.includes(currentQ.match);
+          return true;
+        });
+      } else if (resp === 'no') {
+        guesses = guesses.filter(it => {
+          if (currentQ.field === "category") return it.category !== currentQ.match;
+          if (currentQ.field === "name") return !it.name.includes(currentQ.match);
+          return true;
+        });
+      }
+      qIndex++;
+      nextQuestion();
+    }
+
+    function makeGuess() {
+      let guess;
+      if (guesses.length > 0) {
+        guess = guesses[Math.floor(Math.random() * guesses.length)].name;
+        document.getElementById("question").innerHTML =
+          `<span style="font-size:1.6em; color:#fffd82;">Is it... <b>${guess}</b>?</span>`;
+        confetti();
+      } else {
+        document.getElementById("question").textContent =
+          "Not Kew… you win this round 👏";
+      }
+      document.getElementById("status").textContent = "Game Over";
+    }
+
+    function confetti() {
+      for (let i=0;i<20;i++) {
+        const s = document.createElement("div");
+        s.className = "sparkle";
+        s.style.left = Math.random()*100 + "%";
+        s.style.top = "100%";
+        s.style.animationDelay = (Math.random()*2)+"s";
+        document.body.appendChild(s);
+        setTimeout(()=>s.remove(),2000);
+      }
+    }
+
+    // Start
+    nextQuestion();
+  </script>
+</body>
+</html>
